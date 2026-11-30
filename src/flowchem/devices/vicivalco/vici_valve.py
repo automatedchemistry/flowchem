@@ -332,7 +332,7 @@ class ViciValve(FlowchemDevice):
 
         Returns as soon as TT is sent: the valve switches back on its own.
         """
-        delay_ms = round(ureg.Quantity(injection_time).m_as("ms"))
+        delay_ms: int = round(ureg.Quantity(injection_time).m_as("ms"))
         if not MIN_DELAY_MS <= delay_ms <= MAX_DELAY_MS:
             raise DeviceError(
                 f"{self.name}: injection time {injection_time!r} is {delay_ms} ms, "

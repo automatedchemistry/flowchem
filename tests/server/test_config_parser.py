@@ -81,11 +81,11 @@ def test_known_setting_still_reaches_the_device(logged_warnings):
 
 
 def test_missing_mandatory_setting_still_fails():
-    """ViciValve needs `address`, and fails on it before touching the serial port."""
+    """ViciValve needs `port`, and fails on it before touching the serial port."""
     cfg = _config("""
         [device.test-device]
         type = "ViciValve"
-        port = "COM_DOES_NOT_EXIST"
+        address = 0
         """)
     with pytest.raises(ConnectionError, match="Wrong configuration"):
         instantiate_device_from_config(cfg)

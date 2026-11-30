@@ -83,11 +83,17 @@ class ViciValveSim(ViciValve):
     def from_config(
         cls,
         port: str = "SIM",
-        address: int = 0,
+        address: int | str | None = 0,
         name: str = "sim-vici",
+        learn_positions: bool = False,
         **serial_kwargs,
     ) -> "ViciValveSim":
         sim_io = SimulatedViciValcoValveIO()
-        instance = cls(valve_io=sim_io, address=address, name=name)
+        instance = cls(
+            valve_io=sim_io,
+            address=address,
+            name=name,
+            learn_positions=learn_positions,
+        )
         instance.sim_io = sim_io
         return instance
