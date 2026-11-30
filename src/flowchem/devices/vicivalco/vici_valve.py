@@ -2,9 +2,6 @@
 
 Protocol reference: "Universal Electric Actuator Instruction Manual", models EUH, EUD and EUT
 (Valco Instruments, Rev 1/20), section "Optional Serial Interfaces (RS-232/485)".
-
-Only the two position modes (actuator mode 1, with stops, and mode 2, without stops) are supported,
-i.e. positions are named "A" and "B". RS-485 (which needs a leading "/") is not supported.
 """
 
 from __future__ import annotations
