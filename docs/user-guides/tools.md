@@ -13,7 +13,8 @@ There are additional tools in flowchem to help users create the configuration fi
 
 The application can also run in the system tray, keeping the server alive in the background when the main window is closed.
 
-Install it with:
+On Windows, you can install it like any other program, with Python and flowchem included: see
+[Install FlowChem Manager](tutorials/installation_manager.md). If you use Python, install it with:
 
 ```shell
 pip install flowchem-qt

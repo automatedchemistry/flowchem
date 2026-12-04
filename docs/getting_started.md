@@ -59,7 +59,10 @@ the documentation cited in the flowchart is listed below.
 
 [Kindly start](user-guides/tutorials/start.md) - Friendly introduction to the flowchem;
 
-[Install flowchem](user-guides/tutorials/installation.md) - How to install the flowchem;
+[Install flowchem](user-guides/tutorials/installation.md) - For Python developers: how to install flowchem with pip;
+
+[Install FlowChem Manager](user-guides/tutorials/installation_manager.md) - For users without a Python background: how to
+install the desktop program for Windows;
 
 [Configure the file](user-guides/How-ToGuide/configuration.md) - How to create a configuration file;
 
@@ -76,6 +79,8 @@ Questions in flowchart:
 
 1. **What is your background in Python?** To use this package, the user is not required to have a deep knowledge of
    code programming. However, basic concepts are fundamental. If your coding background is poor, we kindly ask you to read and follow the instructions in the "[Kindly start](user-guides/tutorials/start.md)" section.
+   If you'd rather not write code at all, [install FlowChem Manager](user-guides/tutorials/installation_manager.md): it
+   runs flowchem from a desktop window on Windows.
 
 2. **Do you have a device to test it now?** You can test the flowchem on your device if it is plugged into your
    computer. If you don't have a device to test, no worries. You can do it at another time.
