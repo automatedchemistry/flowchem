@@ -394,6 +394,11 @@ class AutosamplerPump(SyringePump):
 
     hw_device: KnauerAutosampler
 
+    def __init__(self, name: str, hw_device: KnauerAutosampler) -> None:
+        """Initialize component."""
+        super().__init__(name, hw_device)
+        self.add_api_route("/set_to_position", self.set_to_position, methods=["PUT"])
+
     async def infuse(
         self, rate: Optional[str] = None, volume: Optional[str] = None
     ) -> bool:
@@ -437,6 +442,25 @@ class AutosamplerPump(SyringePump):
         else:
             return False
 
+    async def set_to_position(self, position: str) -> bool:
+        """
+        Move the built-in syringe to an absolute position.
+
+        Returns when the command is acknowledged, not when the move is complete:
+        poll is_idle() to wait for the end of the move.
+
+        Args:
+            position (str):
+            HOME: plunger fully in.
+            END: plunger fully out.
+            EXCHANGE: service position to swap the syringe.
+        """
+        success = await self.hw_device._move_syringe(position)
+        if success:
+            logger.info(f"Syringe pump successfully moved to {position} position")
+            return True
+        return False
+
     @staticmethod
     def is_withdrawing_capable() -> bool:  # type: ignore
         """Can the pump reverse its normal flow direction?"""
@@ -447,18 +471,25 @@ class AutosamplerPump(SyringePump):
         """The built-in syringe has no queryable flow rate (fixed firmware rate)."""
         return False
 
+    _BUSY_STATUSES = frozenset(
+        {
+            "SYRINGE_OR_SYRINGE_VALVE_RUNNING",
+            "MOVING_SYRINGE_TO_HOME_POSITION",
+            "MOVING_SYRINGE_TO_END_POSITION",
+            "MOVING_SYRINGE_TO_EXCHANGE_POSITION",
+        }
+    )
+
     async def is_pumping(self) -> bool:
-        """ "Checks if Syringe or syringe valve is running"""
+        """Checks if the syringe or syringe valve is busy: running an
+        aspirate/dispense, or moving to an absolute HOME/END/EXCHANGE position."""
         status = await self.hw_device.get_status()
-        if status == "SYRINGE_OR_SYRINGE_VALVE_RUNNING":
-            return True
-        else:
-            return False
+        return status in self._BUSY_STATUSES
 
     async def is_idle(self) -> bool:
         """Check whether the built-in syringe/syringe valve has finished moving."""
         status = await self.hw_device.get_status()
-        return status != "SYRINGE_OR_SYRINGE_VALVE_RUNNING"
+        return status not in self._BUSY_STATUSES
 
     async def stop(self) -> bool:
         """Stop the simulated pump operation."""
