@@ -8,6 +8,7 @@ Windows note:
 
 import os
 import platform
+import struct
 import sys
 import sysconfig
 
@@ -16,8 +17,13 @@ from loguru import logger
 
 from flowchem.devices.flowchem_device import FlowchemDevice
 from flowchem.devices.oceanoptics.flame_spectrometer import GeneralSensor
-from flowchem.utils.exceptions import InvalidConfigurationError
+from flowchem.utils.exceptions import DeviceError, InvalidConfigurationError
 from flowchem.utils.people import wei_hsin
+
+# OBP2 "Lamp Enable" message, payload 1 byte. It sets the Lamp Enable line of the
+# accessory connector, which drives the shutter of light sources such as the
+# DH-2000-BAL. pyseabreeze does not implement it. Tested on an Ocean SR4.
+OBP2_LAMP_ENABLE = 0x00000F01
 
 try:
     import seabreeze
@@ -109,6 +115,7 @@ class FlameOptical(FlowchemDevice):
         self.backend = _select_backend(backend)
         self.scans_to_average = 1
         self.trigger_mode_value: int | None = None
+        self.shutter_open: bool | None = None
         super().__init__(name)
 
         self.device_info.authors = [wei_hsin]
@@ -209,3 +216,29 @@ class FlameOptical(FlowchemDevice):
 
     async def get_trigger_mode(self):
         return self.trigger_mode_value
+
+    async def set_shutter(self, is_open: bool):
+        """Open or close the shutter of the light source connected to the spectrometer.
+
+        Only for spectrometers that use the OBP2 protocol (Ocean SR, HR and ST series)
+        with the pyseabreeze backend. The light source must be set to external (TTL)
+        shutter control.
+        """
+        from seabreeze.pyseabreeze.protocol import OBP2Protocol
+
+        transport = getattr(self.spectrometer._dev, "_transport", None)
+        protocol = getattr(transport, "protocol", None)
+        if not isinstance(protocol, OBP2Protocol):
+            raise NotImplementedError(
+                f"Shutter control is not available for {self.model} with {self.backend}."
+            )
+        protocol.msgs.setdefault(OBP2_LAMP_ENABLE, struct.Struct("<B").pack)
+        # pyseabreeze returns 0 when the spectrometer rejects the message.
+        if protocol.send(OBP2_LAMP_ENABLE, int(is_open)) == 0:
+            raise DeviceError("The spectrometer rejected the shutter command.")
+        self.shutter_open = is_open
+        return self.shutter_open
+
+    async def get_shutter(self):
+        """Return the last commanded shutter state, None if it was never set."""
+        return self.shutter_open

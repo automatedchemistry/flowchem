@@ -24,6 +24,8 @@ class GeneralSensor(PhotoSensor):
         )
         self.add_api_route("/get-trigger-mode", self.get_trigger_mode, methods=["GET"])
         self.add_api_route("/set-trigger-mode", self.set_trigger_mode, methods=["PUT"])
+        self.add_api_route("/get-shutter", self.get_shutter, methods=["GET"])
+        self.add_api_route("/set-shutter", self.set_shutter, methods=["PUT"])
 
     async def acquire_signal(self, absolute: bool = True) -> list:
         return await self.hw_device.get_intensity(
@@ -48,6 +50,12 @@ class GeneralSensor(PhotoSensor):
 
     async def set_trigger_mode(self, mode: int):
         return await self.hw_device.set_trigger_mode(mode)
+
+    async def get_shutter(self):
+        return await self.hw_device.get_shutter()
+
+    async def set_shutter(self, is_open: bool):
+        return await self.hw_device.set_shutter(is_open)
 
     async def power_on(self):
         return await self.hw_device.power_on()

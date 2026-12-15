@@ -22,6 +22,7 @@ class FlameOpticalSim(FlowchemDevice):
     -----
     scans_to_average      : int         number of scans averaged per read
     trigger_mode_value    : int | None  last trigger mode set
+    shutter_open          : bool | None last commanded shutter state
     _sim_integration_time_us : int      integration time in microseconds
     _sim_powered           : bool       whether the device is "powered on"
     """
@@ -42,6 +43,7 @@ class FlameOpticalSim(FlowchemDevice):
 
         self.scans_to_average = 1
         self.trigger_mode_value: int | None = None
+        self.shutter_open: bool | None = None
         self._sim_integration_time_us = 100_000
         self._sim_powered = False
 
@@ -73,6 +75,8 @@ class FlameOpticalSim(FlowchemDevice):
             * np.exp(-((self.wavelengths - 500.0) ** 2) / (2 * 40.0**2))
         )
         baseline = self.max_intensity * 0.01
+        if self.shutter_open is False:
+            return np.full_like(peak, baseline)
         return peak + baseline
 
     async def power_on(self):
@@ -115,3 +119,10 @@ class FlameOpticalSim(FlowchemDevice):
 
     async def get_trigger_mode(self):
         return self.trigger_mode_value
+
+    async def set_shutter(self, is_open: bool):
+        self.shutter_open = is_open
+        return self.shutter_open
+
+    async def get_shutter(self):
+        return self.shutter_open
