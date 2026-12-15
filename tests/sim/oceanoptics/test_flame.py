@@ -67,6 +67,14 @@ class TestFlameOpticalSim:
         await flame.integration_time(high + 1000)
         assert flame._sim_integration_time_us == high
 
+    async def test_shutter_blocks_light(self, sensor, flame):
+        assert await sensor.get_shutter() is None
+        await sensor.set_shutter(False)
+        assert await flame.get_shutter() is False
+        assert max(await flame.get_intensity()) == pytest.approx(0.01)
+        await sensor.set_shutter(True)
+        assert max(await flame.get_intensity()) > 0.4
+
     async def test_power_on_off(self, flame):
         await flame.power_on()
         assert flame._sim_powered is True

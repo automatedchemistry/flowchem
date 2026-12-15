@@ -17,6 +17,11 @@ The `FlameOptical` class controls Ocean Optics / Ocean Insight USB spectrometers
 The device exposes a `PhotoSensor` component that can acquire spectra/intensities, read the wavelength axis,
 and configure integration time, scan averaging, and trigger mode.
 
+On spectrometers that use the OBP2 protocol (Ocean SR, HR and ST series) with the `pyseabreeze` backend, it can also
+open and close the shutter of a connected light source such as the DH-2000-BAL (`set-shutter`), for example to acquire
+a dark spectrum. This uses the Lamp Enable line of the accessory connector, so the light source must be connected to it
+and set to external (TTL) shutter control. The shutter state cannot be read back: `get-shutter` returns the last command.
+
 ## Configuration
 Configuration sample showing all possible parameters:
 
