@@ -163,14 +163,14 @@ class TestKnauerAutosamplerSim:
     async def test_pump_is_withdrawing_capable(self, as_pump):
         assert as_pump.is_withdrawing_capable() is True
 
+    async def test_injection_valve_component_get(self, injection_valve):
+        pos = await injection_valve.get_monitor_position()
+        assert isinstance(pos, str)
+
     async def test_injection_valve_is_idle(self, autosampler, injection_valve):
         assert await injection_valve.is_idle() is True
         autosampler._sim_status = "INJECTION_VALVE_RUNNING"
         assert await injection_valve.is_idle() is False
-
-    async def test_injection_valve_component_get(self, injection_valve):
-        pos = await injection_valve.get_monitor_position()
-        assert isinstance(pos, str)
 
     async def test_injection_valve_component_set(self, injection_valve):
         await injection_valve.set_monitor_position("INJECT")
